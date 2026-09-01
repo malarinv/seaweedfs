@@ -77,6 +77,12 @@ message RemoteConf {
   string yandex_root = 84; // folder under the disk that holds the buckets, default "/"
   bool yandex_trash = 85; // move deleted files to the trash instead of deleting them permanently (default: delete permanently)
   bool yandex_app_folder = 86; // the token only reaches the app folder: address paths under "app:" instead of "disk:"
+
+  // local backend serves a host filesystem tree as a remote storage target.
+  // Reads of bucket/path pairs resolve to $(local_path)/$(path) on disk.
+  // Writes are not supported: this backend exists for read-only cache-on-read
+  // migration scenarios (e.g. legacy HDD exposed via FUSE mount).
+  string local_path = 90;
 }
 
 message RemoteStorageMapping {
