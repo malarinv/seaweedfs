@@ -81,8 +81,13 @@ type RemoteConf struct {
 	YandexRoot         string `protobuf:"bytes,84,opt,name=yandex_root,json=yandexRoot,proto3" json:"yandex_root,omitempty"`                   // folder under the disk that holds the buckets, default "/"
 	YandexTrash        bool   `protobuf:"varint,85,opt,name=yandex_trash,json=yandexTrash,proto3" json:"yandex_trash,omitempty"`               // move deleted files to the trash instead of deleting them permanently (default: delete permanently)
 	YandexAppFolder    bool   `protobuf:"varint,86,opt,name=yandex_app_folder,json=yandexAppFolder,proto3" json:"yandex_app_folder,omitempty"` // the token only reaches the app folder: address paths under "app:" instead of "disk:"
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// local backend serves a host filesystem tree as a remote storage target.
+	// Reads of bucket/path pairs resolve to $(local_path)/$(path) on disk.
+	// Writes are not supported: this backend exists for read-only cache-on-read
+	// migration scenarios (e.g. legacy HDD exposed via FUSE mount).
+	LocalPath     string `protobuf:"bytes,90,opt,name=local_path,json=localPath,proto3" json:"local_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RemoteConf) Reset() {
@@ -493,6 +498,13 @@ func (x *RemoteConf) GetYandexAppFolder() bool {
 	return false
 }
 
+func (x *RemoteConf) GetLocalPath() string {
+	if x != nil {
+		return x.LocalPath
+	}
+	return ""
+}
+
 type RemoteStorageMapping struct {
 	state                    protoimpl.MessageState            `protogen:"open.v1"`
 	Mappings                 map[string]*RemoteStorageLocation `protobuf:"bytes,1,rep,name=mappings,proto3" json:"mappings,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -625,7 +637,7 @@ var File_remote_proto protoreflect.FileDescriptor
 
 const file_remote_proto_rawDesc = "" +
 	"\n" +
-	"\fremote.proto\x12\tremote_pb\"\xe4\x11\n" +
+	"\fremote.proto\x12\tremote_pb\"\x83\x12\n" +
 	"\n" +
 	"RemoteConf\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n" +
@@ -684,7 +696,9 @@ const file_remote_proto_rawDesc = "" +
 	"\vyandex_root\x18T \x01(\tR\n" +
 	"yandexRoot\x12!\n" +
 	"\fyandex_trash\x18U \x01(\bR\vyandexTrash\x12*\n" +
-	"\x11yandex_app_folder\x18V \x01(\bR\x0fyandexAppFolder\"\xff\x01\n" +
+	"\x11yandex_app_folder\x18V \x01(\bR\x0fyandexAppFolder\x12\x1d\n" +
+	"\n" +
+	"local_path\x18Z \x01(\tR\tlocalPath\"\xff\x01\n" +
 	"\x14RemoteStorageMapping\x12I\n" +
 	"\bmappings\x18\x01 \x03(\v2-.remote_pb.RemoteStorageMapping.MappingsEntryR\bmappings\x12=\n" +
 	"\x1bprimary_bucket_storage_name\x18\x02 \x01(\tR\x18primaryBucketStorageName\x1a]\n" +

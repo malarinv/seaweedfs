@@ -52,6 +52,7 @@ func (c *commandRemoteConfigure) Help() string {
 
 	# tune transfer concurrency (applies to s3-compatible and azure storage)
 	remote.configure -name=cloud1 -upload_concurrency=4 -download_concurrency=8
+	remote.configure -name=local_hdd -type=local -local.path=/mnt/legacy-hdd
 
 	# delete one configuration
 	remote.configure -delete -name=cloud1
@@ -171,6 +172,7 @@ func (c *commandRemoteConfigure) configureFlagSet(conf *remote_pb.RemoteConf, ex
 		typeDefault = conf.Type
 	}
 	fs.StringVar(&conf.Type, "type", typeDefault, fmt.Sprintf("[%s] storage type", remote_storage.GetAllRemoteStorageNames()))
+	fs.StringVar(&conf.LocalPath, "local.path", conf.LocalPath, "local backend root directory on the filer host (read-only)")
 
 	uploadConcurrency = fs.Int("upload_concurrency", int(conf.UploadConcurrency), "concurrent part uploads per file (0 = client default: s3 1, azure 16)")
 	downloadConcurrency = fs.Int("download_concurrency", int(conf.DownloadConcurrency), "concurrent part downloads per read (0 = client default: s3 5, azure 16)")
