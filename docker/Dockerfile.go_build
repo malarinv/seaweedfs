@@ -7,8 +7,15 @@ ARG BRANCH=${BRANCH:-master}
 # Override the source repository to build from a fork. Defaults to upstream;
 # feature branches that haven't been PR'd upstream will set this to their fork.
 ARG GIT_REPOSITORY=${GIT_REPOSITORY:-https://github.com/seaweedfs/seaweedfs}
-# Clone with full history and all tags to ensure all commits are available
-RUN git clone --no-single-branch --tags $GIT_REPOSITORY /go/src/github.com/seaweedfs/seaweedfs
+# Clone with full history and all tags to ensure all commits are available.
+# The CACHEBUST arg is set to $BRANCH from CI so docker's layer cache key
+# changes every push; without it, `--cache-from type=gha` would restore the
+# source layer from a previous build whose `.git` directory pointed to a
+# stale SHA, and `git rev-parse --short HEAD` (used for the COMMIT ldflag
+# below) would report the cached value instead of the freshly pushed one.
+ARG CACHEBUST=${CACHEBUST:-$BRANCH}
+RUN echo "CACHEBUST=$CACHEBUST" && \
+    git clone --no-single-branch --tags $GIT_REPOSITORY /go/src/github.com/seaweedfs/seaweedfs
 ARG TAGS
 RUN cd /go/src/github.com/seaweedfs/seaweedfs && \
     (git checkout $BRANCH || \
