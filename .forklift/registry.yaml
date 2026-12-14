@@ -1,0 +1,74 @@
+# forklift registry for malarinv/seaweedfs (fork of seaweedfs/seaweedfs).
+# Regenerate the sync skill after editing:
+#   bun /var/home/user/Work/whiteblossom/forklift/bin/forklift render --registry .forklift/registry.yaml
+generatedAt: "2026-12-14T00:00:00Z"
+
+# git rev-list --count upstream/master..origin/feat/local-remote-storage
+expected_fork_commit_count: 14
+
+features:
+  - name: "local remote storage backend"
+    description: >-
+      Read-only local filesystem RemoteStorageClient for cache-on-read
+      migrations: serves a host directory tree as a remote storage target so
+      reads of a SeaweedFS FUSE mount pull from the legacy path and then live
+      in the chunk cache. Used by the arr-system migration to read a legacy
+      HDD without copying it into SeaweedFS first.
+    owned_paths:
+      - "weed/remote_storage/local/"
+      - "weed/pb/remote.proto"
+      - "weed/pb/remote_pb/"
+      - "weed/shell/command_remote_configure.go"
+      - "weed/command/imports.go"
+    protecting_tests:
+      - "weed/remote_storage/local/local_storage_client_test.go"
+    status: draft
+
+  - name: "fork container build"
+    description: >-
+      Multi-arch dev container workflow for the fork's feature branch,
+      publishing ghcr.io/malarinv/seaweedfs:feat-local-remote-storage-{amd64,arm64,multi}.
+    owned_paths:
+      - ".github/workflows/container_local_remote.yml"
+    coverage_exempt: "CI workflow; exercised by the image build itself"
+    status: draft
+
+divergences: []
+
+removals: []
+
+owned_symbols: []
+
+harness:
+  version: 1
+
+  fork:
+    name: "seaweedfs-fork"
+    short: "swf"
+    remote: "origin"
+    branch: "feat/local-remote-storage"
+
+  upstream:
+    name: "seaweedfs"
+    short: "sw"
+    remote: "upstream"
+    branch: "master"
+
+  project:
+    languages: ["go", "rust"]
+    source_roots: ["weed/", "seaweed-volume/", "seaweed-worker/"]
+    test_globs: ["weed/**/*_test.go"]
+    typecheck_command: "go vet ./weed/..."
+    test_command: "go test ./weed/..."
+    lint_command: "gofmt -l weed/"
+    conflict_marker_globs: ["weed/**/*.go", "weed/**/*.proto", "docker/**", ".github/workflows/**"]
+    package_aliases: {}
+
+  checks:
+    behavioral_source_regex: "^weed/.*\\.go$"
+    native_sentinel: null
+    footprint_baseline: ".forklift/footprint-baseline.json"
+    excludes: [".forklift/"]
+
+  sync_command: "git rebase upstream/master"
+  fork_doc: ".forklift/README.md"
